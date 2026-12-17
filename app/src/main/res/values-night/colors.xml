@@ -1,0 +1,8 @@
+<resources>
+<color name="surface">#101512</color>
+<color name="card">#1d2924</color>
+<color name="ink">#e1ece6</color>
+<color name="accent">#91dabb</color>
+<color name="tint">#164f41</color>
+<color name="on_tint">#b1f5d6</color>
+</resources>

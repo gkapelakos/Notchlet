@@ -1,0 +1,9 @@
+<resources>
+<color name="mint">#b1f5d6</color>
+<color name="surface">#f5fbf7</color>
+<color name="card">#e4efe9</color>
+<color name="ink">#17211d</color>
+<color name="accent">#006b56</color>
+<color name="tint">#b1f5d6</color>
+<color name="on_tint">#073f36</color>
+</resources>

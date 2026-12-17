@@ -1,83 +1,140 @@
 package io.github.gkapelakos.notchlet;
 
-import android.app.Activity;
+import android.app.*;
 import android.content.*;
-import android.graphics.Color;
+import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.*;
+import android.provider.Settings;
 import android.view.*;
 import android.widget.*;
 
 public final class MainActivity extends Activity {
-    static { System.loadLibrary("notchlet"); }
-    private static native int transition(int state, int event);
-    private static final int HIDE = 0, SHOW = 1, TOGGLE = 2;
-    private TextView pill;
-    private int state, percent = -1;
-    private boolean powered;
+    private SharedPreferences prefs;
+    private LinearLayout page;
+    private TextView overlay, notifications;
+    private Island sample;
 
-    private final BroadcastReceiver battery = new BroadcastReceiver() {
-        @Override public void onReceive(Context context, Intent intent) {
-            int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 0);
-            int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
-            powered = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
-            update(powered ? SHOW : HIDE, scale > 0 && level >= 0 ? level * 100 / scale : -1);
-        }
-    };
+    private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
 
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
+    private void shape(View view, int colour, int radius) {
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(getColor(colour));
+        bg.setCornerRadius(dp(radius));
+        view.setBackground(bg);
+    }
+
+    private TextView row(String label, int size, int colour, int gap) {
+        TextView text = new TextView(this);
+        text.setText(label);
+        text.setTextSize(size);
+        text.setTextColor(getColor(colour));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.topMargin = dp(gap);
+        page.addView(text, params);
+        return text;
+    }
+
+    private void toggle(String key, String title, boolean initial) {
+        Switch control = new Switch(this);
+        control.setText(title);
+        control.setTextColor(getColor(R.color.ink));
+        control.setTextSize(17);
+        control.setPadding(dp(20), dp(14), dp(18), dp(14));
+        control.setChecked(prefs.getBoolean(key, initial));
+        int[][] states = {{android.R.attr.state_checked}, {}};
+        control.setTrackTintList(new ColorStateList(states,
+                new int[]{getColor(R.color.accent), 0xff778580}));
+        control.setThumbTintList(ColorStateList.valueOf(0xffffffff));
+        control.setOnCheckedChangeListener((button, checked) ->
+                prefs.edit().putBoolean(key, checked).apply());
+        shape(control, R.color.card, 20);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.topMargin = dp(6);
+        page.addView(control, params);
+    }
+
+    private TextView access(Intent intent) {
+        TextView link = row("", 16, R.color.accent, 8);
+        link.setPadding(dp(20), dp(16), dp(20), dp(16));
+        shape(link, R.color.card, 22);
+        link.setOnClickListener(v -> {
+            try { startActivity(intent); }
+            catch (ActivityNotFoundException e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
+        });
+        return link;
     }
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.setOnApplyWindowInsetsListener((view, insets) -> {
-            view.setPadding(0, insets.getSystemWindowInsetTop() + dp(12), 0, 0);
+        prefs = getSharedPreferences("island", MODE_PRIVATE);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(getColor(R.color.surface));
+        boolean light = (getResources().getConfiguration().uiMode & 48) == 16;
+        if (light) scroll.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR |
+                View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        scroll.setOnApplyWindowInsetsListener((view, insets) -> {
+            view.setPadding(dp(22), insets.getSystemWindowInsetTop() + dp(16),
+                    dp(22), insets.getSystemWindowInsetBottom() + dp(24));
             return insets;
         });
-        pill = new TextView(this);
-        GradientDrawable shape = new GradientDrawable();
-        shape.setColor(Color.BLACK);
-        shape.setCornerRadius(dp(28));
-        pill.setBackground(shape);
-        pill.setTextColor(0xff95efbe);
-        pill.setGravity(Gravity.CENTER);
-        pill.setPadding(dp(24), dp(12), dp(24), dp(12));
-        pill.setMinHeight(dp(48));
-        pill.setVisibility(View.INVISIBLE);
-        pill.setOnClickListener(v -> update(TOGGLE, percent));
-        root.addView(pill);
-
-        Button preview = new Button(this);
-        preview.setText("Preview • tap the pill to expand");
-        preview.setOnClickListener(v -> update(SHOW, percent));
-        root.addView(preview);
-        setContentView(root);
+        page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(page);
+        TextView title = row("Notchlet", 36, R.color.ink, 8);
+        title.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, getApplicationInfo().loadIcon(getPackageManager()), null);
+        LinearLayout preview = new LinearLayout(this);
+        preview.setOrientation(LinearLayout.VERTICAL);
+        preview.setGravity(Gravity.CENTER);
+        shape(preview, R.color.tint, 32);
+        preview.setPadding(0, dp(32), 0, dp(24));
+        sample = new Island(this);
+        preview.addView(sample);
+        TextView hint = new TextView(this);
+        hint.setText("Tap the pill to expand or collapse");
+        hint.setTextColor(getColor(R.color.on_tint));
+        hint.setPadding(0, dp(18), 0, 0);
+        preview.addView(hint);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.topMargin = dp(20);
+        page.addView(preview, params);
+        row("Live activities", 21, R.color.ink, 24);
+        toggle("enabled", "Show over other apps", false);
+        toggle("music", "Media sessions", true);
+        toggle("call", "Ongoing calls", true);
+        toggle("power", "Power connected", true);
+        row("Access", 21, R.color.ink, 24);
+        row("Both permissions are needed for live activities. Notification access lets Android share all notifications. Notchlet uses only activity type and app identity. Nothing is saved or sent.", 15, R.color.ink, 8);
+        overlay = access(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:" + getPackageName())));
+        notifications = access(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+        setContentView(scroll);
     }
 
-    private void update(int event, int level) {
-        int next = transition(state, event);
-        String charge = level < 0 ? "Battery" : level + "%";
-        String label = next == 2 ? charge + "\n" +
-            (powered ? "Power connected" : "On battery") : "⚡  " + charge;
-        percent = level;
-        if (next == state && (next == 0 || label.contentEquals(pill.getText()))) return;
-        state = next;
-        pill.setVisibility(state == 0 ? View.INVISIBLE : View.VISIBLE);
-        if (state != 0) pill.setText(label);
+    private boolean listenerEnabled() {
+        String list = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
+        if (list == null) return false;
+        ComponentName service = new ComponentName(this, IslandService.class);
+        for (String name : list.split(":")) {
+            if (service.equals(ComponentName.unflattenFromString(name))) return true;
+        }
+        return false;
     }
 
-    @Override protected void onStart() {
-        super.onStart();
-        registerReceiver(battery, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+    @Override protected void onResume() {
+        super.onResume();
+        boolean allowed = Build.VERSION.SDK_INT >= 27 ? getSystemService(NotificationManager.class)
+                .isNotificationListenerAccessGranted(new ComponentName(this, IslandService.class)) : listenerEnabled();
+        overlay.setText("Display over other apps   ·   " + (Settings.canDrawOverlays(this) ? "Allowed" : "Set up  ›"));
+        notifications.setText("Notification access   ·   " + (allowed ? "Allowed" : "Set up  ›"));
+        int level = getSystemService(BatteryManager.class).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+        sample.show(level >= 0 && level <= 100 ? "Battery   " + level + "%" : "Battery", "Notchlet preview");
+        IslandService.preview(true);
     }
 
-    @Override protected void onStop() {
-        unregisterReceiver(battery);
-        update(HIDE, percent);
-        super.onStop();
+    @Override protected void onPause() {
+        IslandService.preview(false);
+        super.onPause();
     }
 }
