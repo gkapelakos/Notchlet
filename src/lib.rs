@@ -42,11 +42,11 @@ fn repeated_events_are_idle() {
     assert_eq!(transition(HIDDEN, 0), HIDDEN);
 }
 
-// Bits are ordered by priority. Recompute from the current snapshot so removing
+// Priority is call, alert, torch, timer, media, progress, power, clock. Recompute from the current snapshot so removing
 // a call restores media without a timer or a background worker.
 fn select(active: i32, enabled: i32) -> i32 {
     let mask = active & enabled;
-    [4, 2, 8, 1].into_iter().find(|bit| mask & bit != 0).unwrap_or(0)
+    [4, 16, 32, 64, 2, 8, 1, 128].into_iter().find(|bit| mask & bit != 0).unwrap_or(0)
 }
 
 #[no_mangle]
@@ -111,4 +111,14 @@ fn progress_precedes_power_and_yields_to_media() {
     assert_eq!(select(11, 15), 2);
     assert_eq!(select(15, 15), 4);
     assert_eq!(select(9, 7), 1);
+}
+
+#[test]
+fn short_alerts_restore_lower_priority_items() {
+    assert_eq!(select(255, 255), 4);
+    assert_eq!(select(251, 255), 16);
+    assert_eq!(select(235, 255), 32);
+    assert_eq!(select(203, 255), 64);
+    assert_eq!(select(131, 129), 1);
+    assert_eq!(select(128, 128), 128);
 }

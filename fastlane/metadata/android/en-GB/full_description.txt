@@ -4,4 +4,4 @@ Notchlet is a free, open-source Android app that puts live activities in a small
 
 Balanced mode uses brief transitions and updates playback and call timers only while the pill is expanded and visible. Battery Saver pauses animations and timed updates. Progress depends on what each app shares with Android.
 
-The floating pill requires display-over-other-apps and notification access. Notchlet processes activity data on your device, keeps message text out of the pill and has no internet permission.
+The floating pill requires display-over-other-apps and notification access. Notification previews are optional and off by default. Expand a supported notification and hold the pill to compose a reply. Only tapping Send passes your reply to the source app. Notchlet processes activity data on your device and has no internet permission.

@@ -30,7 +30,7 @@ final class Island extends TextView {
         setTextColor(context.getColor(R.color.mint));
         setGravity(Gravity.CENTER);
         setTextSize(16);
-        setMaxLines(4);
+        setMaxLines(6);
         setMaxWidth((int)(context.getResources().getDisplayMetrics().widthPixels * .86));
         setMinHeight(dp(48));
         setMinWidth(dp(136));
@@ -43,9 +43,7 @@ final class Island extends TextView {
     void show(String title, String subtitle) {
         if (state != 0 && compact.equals(title) && detail.equals(subtitle)) return;
         compact = title;
-        detail = android.text.TextUtils.ellipsize(subtitle, getPaint(),
-                getMaxWidth() - getPaddingLeft() - getPaddingRight(),
-                android.text.TextUtils.TruncateAt.MIDDLE).toString();
+        detail = subtitle;
         render(1);
     }
 
@@ -139,6 +137,11 @@ final class Island extends TextView {
         String label = expanded ? compact + "\n" + detail : compact;
         float bar = expanded && percent >= 0 ? Math.min(1f, percent / 100f) : -1;
         boolean running = false;
+        if (expanded && started < 0) {
+            long left = Math.max(0, -started - System.currentTimeMillis());
+            label += "\n" + DateUtils.formatElapsedTime((left + 999) / 1000);
+            running = left > 0;
+        } else
         if (expanded && started > 0) {
             label += "\n" + DateUtils.formatElapsedTime(Math.max(0, System.currentTimeMillis() - started) / 1000);
             running = true;

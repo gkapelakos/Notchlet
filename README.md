@@ -2,23 +2,20 @@
 
 # Notchlet
 
-Notchlet is a free, open-source Android app that puts music, calls, downloads and charging in a floating pill. Tap to see how much of a song is left or check the progress of a download without leaving your current app.
+Notchlet is a free, open-source Android status pill with Material You colours and a Rust core. Alpha 2 supports Android 8+ on ARM64 and x86-64.
 
-## Balanced mode
+## Choose a build
 
-Brief transitions and visible-only timers are enabled by default. Expand the pill to see playback progress or elapsed call time when the source provides timing data. Collapse it to stop timed updates and release the media controller. Battery Saver suppresses motion and scheduled ticks. Download progress comes from Android notification updates.
+**Lite** is the recommended first test. It declares zero Android permissions. Test camera alignment, flashlight status, clock, next alarm, silent timers, stopwatch and live battery data inside the app. It cannot appear over other apps or read notifications.
 
-Supports Android 8+ on ARM64 and x86-64. The settings screen follows light and dark mode and uses wallpaper colours on Android 12+. The launcher includes a themed icon on Android 13+.
+**Full** adds the floating pill, call and playback timing, progress, clock app activities, and optional notification previews and replies. Android may block direct installation because of notification listener access. Leave Play Protect enabled. The Full AAB is for Google Play internal testing and cannot be installed directly. Alpha 2 uses a dedicated signing certificate. A debug-signed Alpha 1 installation cannot be upgraded in place.
 
-## Try the preview
+## Try it
 
-1. Tap the battery pill in Notchlet to expand or collapse it. This works without permissions.
-2. To show live activities, grant **Display over other apps** and **Notification access** from the Access section. Select Notchlet in the system lists. Android may restrict notification access for sideloaded apps.
-3. Switch on **Show over other apps** and leave Notchlet. Plug in power or start music. Tap the pill for details. It hides when you return to settings or turn off the screen.
-
-Ongoing call notifications take priority over media sessions, followed by determinate progress notifications and external power. Paused sessions can remain visible until the player withdraws its notification. The overlay sits near the top of the usable screen. System windows and sensitive apps can hide it.
-
-Android grants broad notification access. Notchlet checks activity type, progress, call timestamps and playback timing and keeps notification keys and package names in memory. It does not display message text or request network access. Turning the master switch off removes the overlay and stops processing events. Revoke notification access in Android settings to disconnect the listener.
+1. Open the dashboard. Android 9+ can report a top display cutout. Otherwise the pill starts centred. Tap to expand. Turn on Manual calibration to adjust horizontal and vertical offsets in dp. Turning it off restores automatic positioning. Android controls the status bar and may move or cover overlays.
+2. Connect power. The device may provide current, voltage and time to full. Watts are approximate net power at the battery, not adapter output. Values update on battery broadcasts. Torch availability and the next alarm depend on Android and the device. The dashboard timers are silent demonstrations, not persistent alarms.
+3. In Full, review [privacy](PRIVACY.md), allow display over other apps and notification access, then turn on the overlay and leave the dashboard. Clock is an optional idle display. Third-party countdowns and stopwatches require compatible notification metadata. Battery Saver pauses scheduled progress updates.
+4. To try replies, opt in to notification previews. Tap to expand a new alert. Hold a pill labelled **Hold to reply**, check the app and message, type a reply and tap **Send**. Only supported free-form reply actions qualify. No automatic replies. A changed or expired notification cancels the action.
 
 ## Build from source
 
@@ -27,8 +24,8 @@ Use JDK 17, Gradle 8.9, Android SDK 35, NDK r27c and stable Rust. Set ANDROID_HO
     rustup target add aarch64-linux-android x86_64-linux-android
     cargo install cargo-ndk --locked
     cargo test --locked
-    gradle :app:assembleDebug
-    adb install -r app/build/outputs/apk/debug/app-debug.apk
+    gradle :app:assembleLiteDebug :app:assembleFullDebug :app:bundleFullRelease
+    adb install -r app/build/outputs/apk/lite/debug/app-lite-debug.apk
 
 See [PROJECT.md](PROJECT.md) for the battery test protocol and outstanding work. This preview has no measured battery results.
 
