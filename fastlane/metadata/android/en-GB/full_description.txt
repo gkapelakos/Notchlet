@@ -1,0 +1,7 @@
+Keep an eye on a download without leaving your chat. Check how much of a song is left, see how long a call has lasted or glance at your battery level while charging.
+
+Notchlet is a free, open-source Android app that puts live activities in a small pill at the top of your screen. Tap to expand it for more detail. Tap again to tuck it away. Choose which activities appear and match the settings screen to your wallpaper with Material You on Android 12 and later.
+
+Balanced mode uses brief transitions and updates playback and call timers only while the pill is expanded and visible. Battery Saver pauses animations and timed updates. Progress depends on what each app shares with Android.
+
+The floating pill requires display-over-other-apps and notification access. Notchlet processes activity data on your device, keeps message text out of the pill and has no internet permission.

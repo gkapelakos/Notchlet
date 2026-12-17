@@ -2,8 +2,8 @@
 
 Build an open-source Android counterpart to Dynamic Island. Aim for familiar gestures, layout and timing wherever Android permits them. Preserve battery life over decorative motion.
 
-## Preview · 0.2
-The settings activity previews a tappable battery pill. An opt-in Android notification listener hosts the overlay and registers for power and screen broadcasts while enabled. Rust handles expansion and activity priority through JNI. Java owns system permissions, lifecycle and dynamic colours. The app has no periodic worker or wake lock.
+## Preview · 0.3
+The settings activity previews a tappable battery pill. An opt-in Android notification listener hosts the overlay and registers for power and screen broadcasts while enabled. Rust handles expansion and activity priority through JNI. Java owns system permissions, lifecycle and dynamic colours. Balanced mode estimates playback position from player callbacks in Rust. A visible, expanded timer refreshes once per second while running. Collapse, screen-off and Battery Saver stop scheduled ticks. The app has no periodic background worker or wake lock.
 
 ## Delivery plan
 1. Test the overlay on real devices, then add cutout-aware placement and manual offsets. Test rotation, split screen, large fonts and permission revocation. Keep touches outside the pill available to other apps.

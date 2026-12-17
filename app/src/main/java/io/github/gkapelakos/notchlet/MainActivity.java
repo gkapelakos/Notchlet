@@ -99,13 +99,16 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
         params.topMargin = dp(20);
         page.addView(preview, params);
+        row("Balanced", 21, R.color.ink, 24);
+        row("Expand the pill for live progress. Collapse it to stop the clock. Battery Saver pauses motion and timed updates.", 15, R.color.ink, 8);
         row("Live activities", 21, R.color.ink, 24);
         toggle("enabled", "Show over other apps", false);
         toggle("music", "Media sessions", true);
         toggle("call", "Ongoing calls", true);
+        toggle("progress", "Downloads and progress", true);
         toggle("power", "Power connected", true);
         row("Access", 21, R.color.ink, 24);
-        row("Both permissions are needed for live activities. Notification access lets Android share all notifications. Notchlet uses only activity type and app identity. Nothing is saved or sent.", 15, R.color.ink, 8);
+        row("Both permissions are needed for live activities. Notification access lets Android share all notifications. Notchlet reads app identity, activity type, progress and playback timing locally. It never saves notification content.", 15, R.color.ink, 8);
         overlay = access(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                 Uri.parse("package:" + getPackageName())));
         notifications = access(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
@@ -130,6 +133,7 @@ public final class MainActivity extends Activity {
         notifications.setText("Notification access   ·   " + (allowed ? "Allowed" : "Set up  ›"));
         int level = getSystemService(BatteryManager.class).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
         sample.show(level >= 0 && level <= 100 ? "Battery   " + level + "%" : "Battery", "Notchlet preview");
+        sample.timeline(null, 0, level);
         IslandService.preview(true);
     }
 

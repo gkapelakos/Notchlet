@@ -2,7 +2,13 @@
 
 # Notchlet
 
-A small, interactive Android status pill with a Rust core. Android 8+ on ARM64 and x86-64. The settings screen follows light and dark mode and uses wallpaper colours on Android 12+. The launcher includes a themed icon on Android 13+.
+Notchlet is a free, open-source Android app that puts music, calls, downloads and charging in a floating pill. Tap to see how much of a song is left or check the progress of a download without leaving your current app.
+
+## Balanced mode
+
+Brief transitions and visible-only timers are enabled by default. Expand the pill to see playback progress or elapsed call time when the source provides timing data. Collapse it to stop timed updates and release the media controller. Battery Saver suppresses motion and scheduled ticks. Download progress comes from Android notification updates.
+
+Supports Android 8+ on ARM64 and x86-64. The settings screen follows light and dark mode and uses wallpaper colours on Android 12+. The launcher includes a themed icon on Android 13+.
 
 ## Try the preview
 
@@ -10,9 +16,9 @@ A small, interactive Android status pill with a Rust core. Android 8+ on ARM64 a
 2. To show live activities, grant **Display over other apps** and **Notification access** from the Access section. Select Notchlet in the system lists. Android may restrict notification access for sideloaded apps.
 3. Switch on **Show over other apps** and leave Notchlet. Plug in power or start music. Tap the pill for details. It hides when you return to settings or turn off the screen.
 
-Ongoing call notifications take priority over media sessions, then external power. Paused sessions can remain visible until the player withdraws its notification. The overlay sits near the top of the usable screen. System windows and sensitive apps can hide it.
+Ongoing call notifications take priority over media sessions, followed by determinate progress notifications and external power. Paused sessions can remain visible until the player withdraws its notification. The overlay sits near the top of the usable screen. System windows and sensitive apps can hide it.
 
-Android grants broad notification access. Notchlet checks notification flags, category and media-session presence and keeps notification keys and package names in memory. It does not display message text or request network access. Turning the master switch off removes the overlay and stops processing events. Revoke notification access in Android settings to disconnect the listener.
+Android grants broad notification access. Notchlet checks activity type, progress, call timestamps and playback timing and keeps notification keys and package names in memory. It does not display message text or request network access. Turning the master switch off removes the overlay and stops processing events. Revoke notification access in Android settings to disconnect the listener.
 
 ## Build from source
 
