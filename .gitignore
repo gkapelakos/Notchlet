@@ -1,0 +1,8 @@
+/target/
+.gradle/
+.idea/
+build/
+local.properties
+/app/src/main/jniLibs/
+*.jks
+*.keystore
